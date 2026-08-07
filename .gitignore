@@ -1,0 +1,25 @@
+# Build artifacts
+build/
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+build.ninja
+.ninja_log
+.ninja_deps
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
+
+# STM32CubeIDE (if you also open it there)
+Debug/
+Release/
