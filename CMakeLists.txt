@@ -54,6 +54,7 @@ add_subdirectory(cmake/stm32cubemx)
 # Link libraries (Plain signature)
 target_link_libraries(${CMAKE_PROJECT_NAME}
 stm32cubemx
+m
 )
 
 # Target Linker Options
