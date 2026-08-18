@@ -2,7 +2,7 @@
 /**
   ******************************************************************************
   * @file           : main.c
-  * @brief          : Unipolar SPWM Generation for 3-Phase Inverter
+  * @brief          : Continuous Bipolar SPWM Generation for 3-Phase Inverter
   ******************************************************************************
   */
 /* USER CODE END Header */
@@ -69,7 +69,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   Generate_Sine_LUT();
 
-  // Set initial compare values
+  // Set initial compare values centered at 50% duty cycle
   TIM1->CCR1 = sine_lut[idx_phaseA];
   TIM1->CCR2 = sine_lut[idx_phaseB];
   TIM1->CCR3 = sine_lut[idx_phaseC];
@@ -147,44 +147,40 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 
 /**
-  * @brief  Generate half-wave SPWM LUT (Unipolar)
+  * @brief  Generates a continuous full-wave bipolar SPWM Look-Up Table.
+  *         Duty cycle oscillates continuously around 50% center baseline.
   */
 static void Generate_Sine_LUT(void)
 {
+    float center = (float)MAX_DUTY / 2.0f;
+
     for (uint16_t n = 0; n < SINE_TABLE_SIZE; n++)
     {
         float angle = (2.0f * (float)M_PI * (float)n) / (float)SINE_TABLE_SIZE;
         float sin_val = sinf(angle);
 
-        if (sin_val > 0.0f)
-        {
-            float value = (float)MAX_DUTY * MODULATION_INDEX * sin_val;
-            sine_lut[n] = (uint16_t)value;
-        }
-        else
-        {
-            sine_lut[n] = 0;
-        }
+        // Continuous duty cycle centered at 50%
+        float value = center * (1.0f + MODULATION_INDEX * sin_val);
+        sine_lut[n] = (uint16_t)value;
     }
 }
 
 /**
-  * @brief Direct TIM1 Update IRQ Handler to avoid HAL Callback missing issues
+  * @brief Direct TIM1 Update IRQ Handler
   */
 void TIM1_UP_TIM10_IRQHandler(void)
 {
-    // Check if Update Interrupt flag is set
     if (TIM1->SR & TIM_SR_UIF)
     {
-        // Clear Interrupt Flag
+        // Clear Update Interrupt Flag
         TIM1->SR = ~TIM_SR_UIF;
 
-        // Advance indices
+        // Advance sine wave table pointers
         idx_phaseA = (idx_phaseA + 1) % SINE_TABLE_SIZE;
         idx_phaseB = (idx_phaseB + 1) % SINE_TABLE_SIZE;
         idx_phaseC = (idx_phaseC + 1) % SINE_TABLE_SIZE;
 
-        // Update Compare registers
+        // Update TIM1 Compare Registers
         TIM1->CCR1 = sine_lut[idx_phaseA];
         TIM1->CCR2 = sine_lut[idx_phaseB];
         TIM1->CCR3 = sine_lut[idx_phaseC];
