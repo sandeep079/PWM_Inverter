@@ -21,6 +21,7 @@ STM32 firmware for generating complementary PWM signals (with configurable dead 
 ```bash
 chmod +x run.sh
 ./run.sh          # incremental build
+./flash.sh
 ./run.sh clean    # full clean rebuild
 ```
 
